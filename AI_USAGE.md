@@ -1,0 +1,2 @@
+- **Tools used:** Gemini (chat assistant).
+- **How it was used:** Explaining assignment requirements, translating text, guidance on downloading, installing, and using Go, checking code compliance against the assignment requirements, structuring `README.md` and `DECISIONS.md`.

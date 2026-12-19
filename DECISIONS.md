@@ -1,0 +1,14 @@
+1. **Collections (`map` vs `slice`):** 
+In `library/library.go`, `Library.books` is stored as `map[string]Book` because books are added, checked for duplicates, borrowed, and returned by `ID`, giving fast lookup by key. In `bank/bank.go`, `BankAccount.Transactions` is a `[]string` slice because transaction history is a chronological log where each successful operation is appended at the end. Swapping them would make duplicate/ID checks in `Library` require scanning a slice, while a map in `BankAccount` would lose natural order or require artificial keys.
+
+2. **Pointer receiver:** 
+In `library/library.go`, `(*Library).BorrowBook` uses a pointer receiver so changes to `l.books` apply to the actual `Library` instance, and similarly `(*BankAccount).Deposit` and `(*BankAccount).Withdraw` in `bank/bank.go` use pointer receivers to update `Balance` and `Transactions`. With a value receiver, Go operates on a copy of the struct value, so mutations would not reliably persist for the caller. I verified this by keeping mutating methods on pointer receivers and testing state changes through the console menus.
+
+3. **Polymorphism in `Company`:**
+ In `company/company.go`, `Company.employees` uses `map[uint64]Employee`, where `Employee` defines `GetDetails() string`. Both `FullTimeEmployee` and `PartTimeEmployee` implement `GetDetails() string` with their own formatting. When `ListEmployees()` loops over the map and calls `emp.GetDetails()`, Go dispatches to the concrete type's method automatically without needing a type switch.
+
+4. **Change request (not implemented):** 
+To list available books in insertion order, I would add an `order []string` slice of book IDs to `Library` in `library/library.go` while keeping `books map[string]Book`. `AddBook` would append `b.ID` to `order` only when insertion succeeds, and `ListAvailableBooks` would iterate over `order`, look up each ID in `books`, and include books where `!book.IsBorrowed`.
+
+5. **Checkpoint (self-check):** 
+Because this was a self-check rather than an in-class laptop swap, I ran the five checks manually: `go run .` started the top menu with no `go vet ./...` issues; `Library` rejected duplicate IDs and missing-book borrows; `Shapes` printed `area: 6.00` and `perimeter: 12.00` for a 3-4-5 triangle; `Bank` rejected `0` deposit and overdraft and kept only successful entries in history. Clear names in the code include `ListAvailableBooks` and `Withdraw`; less clear ones are short loop variables like `sh` or `acc` in demo/menu helpers. After the check, I documented the sample sessions in `README.md` and recorded the self-check results here.
